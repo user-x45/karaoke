@@ -7,6 +7,9 @@
 <title>カラオケ楽曲検索</title>
 <style>
   * { box-sizing: border-box; }
+  html {
+    background: #1a1033;
+  }
   body {
     margin: 0;
     min-height: 100vh;
@@ -219,6 +222,9 @@
     line-height: 1.6;
   }
   @media (prefers-color-scheme: dark) {
+    html {
+      background: #0d0818;
+    }
     body {
       background: linear-gradient(135deg, #0d0818 0%, #1a1030 50%, #200f1f 100%);
     }
@@ -359,19 +365,19 @@ function doSearch() {
     if (filter === 'honnin') {
       url = `https://www.joysound.com/web/search/cross?cts001=1&keyword=${keyword}`;
     } else if (filter === 'live') {
-      url = `https://www.joysound.com/web/search/cross?cts004=1&match=1&keyword=${keyword}`;
+      url = `https://www.joysound.com/web/search/cross?cts004=1&keyword=${keyword}`;
     } else if (filter === 'anime') {
-      url = `https://www.joysound.com/web/search/cross?cts003=1&match=1&keyword=${keyword}`;
+      url = `https://www.joysound.com/web/search/cross?cts003=1&keyword=${keyword}`;
     } else {
       url = `https://www.joysound.com/web/search/cross?keyword=${keyword}`;
     }
   } else {
     if (filter === 'honnin') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=3`;
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=3`;
     } else if (filter === 'live') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=1`;
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=1`;
     } else if (filter === 'anime') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=4`;
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=4`;
     } else {
       url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}`;
     }

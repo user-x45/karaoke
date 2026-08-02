@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>カラオケ楽曲検索</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: linear-gradient(135deg, #1a1033 0%, #2d1b4e 50%, #3a1830 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 16px;
+  }
+  .card {
+    position: relative;
+    background: rgba(255,255,255,0.97);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    padding: 36px 36px 32px;
+    width: 100%;
+    max-width: 460px;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(224,0,77,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .header .icon {
+    font-size: 32px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 21px;
+    margin: 0;
+    color: #22163a;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #a09bb0;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .field {
+    margin-bottom: 22px;
+    position: relative;
+  }
+  label.title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #7a6f92;
+    margin-bottom: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  label.title .bar {
+    width: 3px;
+    height: 12px;
+    background: linear-gradient(180deg, #e0004d, #ff6b9d);
+    border-radius: 2px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 14px;
+    border: 2px solid #ece7f2;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fbfaff;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: #e0004d;
+    background: #fff;
+  }
+  .maker-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .maker-option {
+    position: relative;
+  }
+  .maker-option input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .maker-option .box {
+    border: 2px solid #ece7f2;
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    transition: all 0.2s;
+    background: #fbfaff;
+  }
+  .maker-option .box .name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #8a80a0;
+    display: block;
+  }
+  .maker-option .box .company {
+    font-size: 11px;
+    color: #b3aac0;
+    display: block;
+    margin-top: 3px;
+  }
+  .maker-option input:checked + .box {
+    border-color: #e0004d;
+    background: linear-gradient(135deg, #e0004d, #c7003f);
+    box-shadow: 0 6px 16px rgba(224,0,77,0.3);
+  }
+  .maker-option input:checked + .box .name {
+    color: #fff;
+  }
+  .maker-option input:checked + .box .company {
+    color: #ffd7e2;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .filter-option {
+    position: relative;
+  }
+  .filter-option input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .filter-option .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid #ece7f2;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: #4a4160;
+    background: #fbfaff;
+    transition: all 0.2s;
+  }
+  .filter-option .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #d3cce2;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .filter-option input:checked + .row {
+    border-color: #e0004d;
+    background: #fff0f4;
+  }
+  .filter-option input:checked + .row .dot {
+    border-color: #e0004d;
+    background: #e0004d;
+    box-shadow: inset 0 0 0 3px #fff0f4;
+  }
+  button.search-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #e0004d, #ff3d7a);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 8px 20px rgba(224,0,77,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  button.search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(224,0,77,0.45);
+  }
+  button.search-btn:active {
+    transform: translateY(0);
+  }
+  .footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 10px;
+    color: #b3aac0;
+    line-height: 1.6;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: linear-gradient(135deg, #0d0818 0%, #1a1030 50%, #200f1f 100%);
+    }
+    .card {
+      background: rgba(28,22,45,0.97);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    h1 {
+      color: #f0ecf7;
+    }
+    .subtitle {
+      color: #8a80a0;
+    }
+    label.title {
+      color: #a89cc0;
+    }
+    input[type="text"] {
+      background: #221934;
+      border-color: #3a2e52;
+      color: #f0ecf7;
+    }
+    input[type="text"]::placeholder {
+      color: #6f6488;
+    }
+    input[type="text"]:focus {
+      border-color: #e0004d;
+      background: #241b38;
+    }
+    .maker-option .box {
+      background: #221934;
+      border-color: #3a2e52;
+    }
+    .maker-option .box .name {
+      color: #b3aac0;
+    }
+    .maker-option .box .company {
+      color: #776b90;
+    }
+    .filter-option .row {
+      background: #221934;
+      border-color: #3a2e52;
+      color: #d8d2e6;
+    }
+    .filter-option .dot {
+      border-color: #4a3d66;
+    }
+    .filter-option input:checked + .row {
+      background: #33172a;
+    }
+    .filter-option input:checked + .row .dot {
+      box-shadow: inset 0 0 0 3px #33172a;
+    }
+    .footer {
+      color: #6f6488;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="icon">🎤</div>
+    <h1>カラオケ楽曲検索</h1>
+    <div class="subtitle">DAM / JOYSOUND</div>
+  </div>
+
+  <div class="field">
+    <label class="title"><span class="bar"></span>キーワード</label>
+    <input type="text" id="keyword" placeholder="曲名・アーティスト名を入力" />
+  </div>
+
+  <div class="field">
+    <label class="title"><span class="bar"></span>メーカー</label>
+    <div class="maker-group">
+      <label class="maker-option">
+        <input type="radio" name="maker" value="dam" checked>
+        <div class="box">
+          <span class="name">DAM</span>
+          <span class="company">第一興商</span>
+        </div>
+      </label>
+      <label class="maker-option">
+        <input type="radio" name="maker" value="joysound">
+        <div class="box">
+          <span class="name">JOYSOUND</span>
+          <span class="company">エクシング</span>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="title"><span class="bar"></span>絞り込み</label>
+    <div class="filter-group">
+      <label class="filter-option">
+        <input type="radio" name="filter" value="none" checked>
+        <div class="row"><span class="dot"></span>指定なし</div>
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="filter" value="honnin">
+        <div class="row"><span class="dot"></span>本人映像</div>
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="filter" value="live">
+        <div class="row"><span class="dot"></span>LIVEカラオケ</div>
+      </label>
+      <label class="filter-option">
+        <input type="radio" name="filter" value="anime">
+        <div class="row"><span class="dot"></span>アニメカラオケ</div>
+      </label>
+    </div>
+  </div>
+
+  <button class="search-btn" onclick="doSearch()">検索する</button>
+
+  <div class="footer">
+    「DAM」は、株式会社第一興商の登録商標です。<br>
+    「JOYSOUND」は、株式会社エクシングの登録商標です。<br>
+    <br>
+    本サイトは非公式のファンメイドツールであり、株式会社第一興商および株式会社エクシングとは一切関係ありません。
+  </div>
+</div>
+
+<script>
+function doSearch() {
+  const keyword = encodeURIComponent(document.getElementById('keyword').value.trim());
+  const maker = document.querySelector('input[name="maker"]:checked').value;
+  const filter = document.querySelector('input[name="filter"]:checked').value;
+
+  if (!keyword) {
+    alert('キーワードを入力してください');
+    return;
+  }
+
+  let url = '';
+
+  if (maker === 'joysound') {
+    if (filter === 'honnin') {
+      url = `https://www.joysound.com/web/search/cross?cts001=1&keyword=${keyword}`;
+    } else if (filter === 'live') {
+      url = `https://www.joysound.com/web/search/cross?cts004=1&match=1&keyword=${keyword}`;
+    } else if (filter === 'anime') {
+      url = `https://www.joysound.com/web/search/cross?cts003=1&match=1&keyword=${keyword}`;
+    } else {
+      url = `https://www.joysound.com/web/search/cross?keyword=${keyword}`;
+    }
+  } else {
+    if (filter === 'honnin') {
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=3`;
+    } else if (filter === 'live') {
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=1`;
+    } else if (filter === 'anime') {
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&type=keyword&contentsCode=4`;
+    } else {
+      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}`;
+    }
+  }
+
+  window.open(url, '_blank');
+}
+
+document.getElementById('keyword').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+</body>
+</html>

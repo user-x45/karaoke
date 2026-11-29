@@ -1,413 +1,741 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="DAMとJOYSOUNDのカラオケ楽曲を横断検索できる非公式ツールです。本人映像・LIVEカラオケ・アニメカラオケでの絞り込みにも対応しています。">
-<meta name="keywords" content="カラオケ,DAM,JOYSOUND,楽曲検索,第一興商,エクシング,本人映像,LIVEカラオケ,アニメカラオケ">
-<meta property="og:title" content="カラオケ楽曲検索">
-<meta property="og:description" content="DAMとJOYSOUNDのカラオケ楽曲を横断検索できる非公式ツールです。本人映像・LIVEカラオケ・アニメカラオケでの絞り込みにも対応しています。">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://user-x45.github.io/karaoke/">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "カラオケ楽曲検索",
-  "url": "https://user-x45.github.io/karaoke/",
-  "description": "DAMとJOYSOUNDのカラオケ楽曲を横断検索できる非公式ツールです。本人映像・LIVEカラオケ・アニメカラオケでの絞り込みにも対応しています。",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "All",
-  "isAccessibleForFree": true
-}
-</script>
-<title>カラオケ楽曲検索</title>
-<style>
-  * { box-sizing: border-box; }
-  html {
-    background: #1a1033;
-  }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-    background: linear-gradient(135deg, #1a1033 0%, #2d1b4e 50%, #3a1830 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 16px;
-  }
-  .card {
-    position: relative;
-    background: rgba(255,255,255,0.97);
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    padding: 36px 36px 32px;
-    width: 100%;
-    max-width: 460px;
-    overflow: hidden;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 180px;
-    height: 180px;
-    background: radial-gradient(circle, rgba(224,0,77,0.15), transparent 70%);
-    border-radius: 50%;
-  }
-  .header {
-    text-align: center;
-    margin-bottom: 28px;
-    position: relative;
-  }
-  .header .icon {
-    font-size: 32px;
-    display: inline-block;
-    margin-bottom: 6px;
-    color: #e0004d;
-  }
-  h1 {
-    font-size: 21px;
-    margin: 0;
-    color: #22163a;
-    letter-spacing: 0.5px;
-    font-weight: 700;
-  }
-  .subtitle {
-    font-size: 12px;
-    color: #a09bb0;
-    margin-top: 4px;
-    letter-spacing: 1px;
-  }
-  .field {
-    margin-bottom: 22px;
-    position: relative;
-  }
-  label.title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #7a6f92;
-    margin-bottom: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-  label.title .bar {
-    width: 3px;
-    height: 12px;
-    background: linear-gradient(180deg, #e0004d, #ff6b9d);
-    border-radius: 2px;
-  }
-  input[type="text"] {
-    width: 100%;
-    padding: 13px 14px;
-    border: 2px solid #ece7f2;
-    border-radius: 10px;
-    font-size: 16px;
-    background: #fbfaff;
-    transition: border-color 0.2s, background 0.2s;
-    outline: none;
-  }
-  input[type="text"]:focus {
-    border-color: #e0004d;
-    background: #fff;
-  }
-  .maker-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .maker-option {
-    position: relative;
-  }
-  .maker-option input {
-    position: absolute;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    cursor: pointer;
-  }
-  .maker-option .box {
-    border: 2px solid #ece7f2;
-    border-radius: 10px;
-    padding: 12px 10px;
-    text-align: center;
-    transition: all 0.2s;
-    background: #fbfaff;
-  }
-  .maker-option .box .name {
-    font-weight: 700;
-    font-size: 14px;
-    color: #8a80a0;
-    display: block;
-  }
-  .maker-option .box .company {
-    font-size: 11px;
-    color: #b3aac0;
-    display: block;
-    margin-top: 3px;
-  }
-  .maker-option input:checked + .box {
-    border-color: #e0004d;
-    background: linear-gradient(135deg, #e0004d, #c7003f);
-    box-shadow: 0 6px 16px rgba(224,0,77,0.3);
-  }
-  .maker-option input:checked + .box .name {
-    color: #fff;
-  }
-  .maker-option input:checked + .box .company {
-    color: #ffd7e2;
-  }
-  .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .filter-option {
-    position: relative;
-  }
-  .filter-option input {
-    position: absolute;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    cursor: pointer;
-  }
-  .filter-option .row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border: 2px solid #ece7f2;
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-size: 14px;
-    color: #4a4160;
-    background: #fbfaff;
-    transition: all 0.2s;
-  }
-  .filter-option .dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 2px solid #d3cce2;
-    flex-shrink: 0;
-    position: relative;
-    transition: all 0.2s;
-  }
-  .filter-option input:checked + .row {
-    border-color: #e0004d;
-    background: #fff0f4;
-  }
-  .filter-option input:checked + .row .dot {
-    border-color: #e0004d;
-    background: #e0004d;
-    box-shadow: inset 0 0 0 3px #fff0f4;
-  }
-  button.search-btn {
-    width: 100%;
-    padding: 15px;
-    background: linear-gradient(135deg, #e0004d, #ff3d7a);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    cursor: pointer;
-    margin-top: 6px;
-    box-shadow: 0 8px 20px rgba(224,0,77,0.35);
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-  button.search-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(224,0,77,0.45);
-  }
-  button.search-btn:active {
-    transform: translateY(0);
-  }
-  .footer {
-    margin-top: 20px;
-    text-align: center;
-    font-size: 10px;
-    color: #b3aac0;
-    line-height: 1.6;
-  }
-  @media (prefers-color-scheme: dark) {
-    html {
-      background: #0d0818;
-    }
-    body {
-      background: linear-gradient(135deg, #0d0818 0%, #1a1030 50%, #200f1f 100%);
-    }
-    .card {
-      background: rgba(28,22,45,0.97);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    }
-    h1 {
-      color: #f0ecf7;
-    }
-    .subtitle {
-      color: #8a80a0;
-    }
-    label.title {
-      color: #a89cc0;
-    }
-    input[type="text"] {
-      background: #221934;
-      border-color: #3a2e52;
-      color: #f0ecf7;
-    }
-    input[type="text"]::placeholder {
-      color: #6f6488;
-    }
-    input[type="text"]:focus {
-      border-color: #e0004d;
-      background: #241b38;
-    }
-    .maker-option .box {
-      background: #221934;
-      border-color: #3a2e52;
-    }
-    .maker-option .box .name {
-      color: #b3aac0;
-    }
-    .maker-option .box .company {
-      color: #776b90;
-    }
-    .filter-option .row {
-      background: #221934;
-      border-color: #3a2e52;
-      color: #d8d2e6;
-    }
-    .filter-option .dot {
-      border-color: #4a3d66;
-    }
-    .filter-option input:checked + .row {
-      background: #33172a;
-    }
-    .filter-option input:checked + .row .dot {
-      box-shadow: inset 0 0 0 3px #33172a;
-    }
-    .footer {
-      color: #6f6488;
-    }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8486f">
+  <meta name="description" content="DAMの楽曲を公式データから検索し、JOYSOUNDの公式検索にも切り替えられるカラオケ楽曲検索ページです。">
+  <title>カラオケ楽曲検索 — SONG FINDER</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--line:#e3e6ec;--text:#1c2330;--muted:#677084;--accent:#e8486f;--accent-d:#cf3a60;--soft:#fdecf0;--link:#0f766e;--tag:#eef1f5}
+    @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d212a;--line:#2f3541;--text:#eef0f4;--muted:#9aa3b2;--accent:#ff6b8d;--accent-d:#ff86a2;--soft:#32202a;--link:#6fd8cb;--tag:#262b35}}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+    a{color:inherit}
+    .wrap{width:min(100% - 32px,720px);margin:0 auto;padding:20px 0 48px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+    .brand{font-weight:800;font-size:17px;text-decoration:none}
+    .brand b{color:var(--accent)}
+    .official{color:var(--muted);font-size:13px;text-decoration:none}
+    .official:hover{color:var(--text);text-decoration:underline}
+    h1{margin:0 0 16px;font-size:26px;line-height:1.3}
+    .search-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;border-radius:12px;background:var(--tag)}
+    .maker-tab{height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+    .maker-tab[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px #0002}
+    .maker-select{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0}
+    .form-top{display:flex;gap:8px}
+    .search-input,.type-select{height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;outline:none}
+    .search-input{flex:1;min-width:0;padding:0 14px;font-size:16px}
+    .type-select{padding:0 10px;font-size:14px}
+    .search-input:focus,.type-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+    .search-button{height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+    .search-button:hover{background:var(--accent-d)}
+    .search-button:disabled{opacity:.6;cursor:wait}
+    .form-bottom{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .examples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+    .example{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+    .example:hover{border-color:var(--accent);color:var(--accent)}
+    .search-help{margin:12px 0 0;color:var(--muted);font-size:12px}
+    h2{margin:0;font-size:18px}
+    .ranking-section{margin-top:32px}
+    .ranking-head,.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .ranking-updated,#result-meta{color:var(--muted);font-size:12px}
+    .ranking-intro{display:none}
+    .ranking-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ranking-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+    .ranking-card h3{margin:0 0 6px;font-size:15px}
+    .ranking-card h3 span{margin-left:4px;color:var(--muted);font-size:12px;font-weight:400}
+    .ranking-list{margin:0;padding:0;list-style:none}
+    .ranking-item{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+    .ranking-item:first-child{border-top:0}
+    .ranking-rank{color:var(--accent);font-weight:800;font-size:13px}
+    .ranking-song a{display:block;font-size:14px;font-weight:600;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+    .ranking-song a:hover{color:var(--accent)}
+    .ranking-artist{color:var(--muted);font-size:12px}
+    .ranking-state{padding:10px 0;color:var(--muted);font-size:13px}
+    .ranking-state.error{color:#d14343}
+    .ranking-state a,.ranking-source a,footer a,.notice a,.joy-detail-link{color:var(--link)}
+    .ranking-source{margin:10px 0 0;color:var(--muted);font-size:11px}
+    .results-section{margin-top:28px}
+    #status{margin:0 0 12px;color:var(--muted);font-size:14px}
+    .result-list{display:grid;gap:10px}
+    .result-card{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+    .result-index{color:var(--muted);font-size:13px;font-weight:700;padding-top:2px}
+    .result-main{min-width:0}
+    .result-title{color:var(--text);font-size:17px;font-weight:700;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+    .result-title:hover{color:var(--accent);text-decoration:underline}
+    .result-artist{margin-top:2px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+    .result-details{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;color:var(--muted);font-size:12px}
+    .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .badge{padding:2px 9px;border-radius:999px;background:var(--tag);color:var(--muted);font-size:12px;font-weight:600}
+    .badge.accent{background:var(--soft);color:var(--accent)}
+    .badge.mint{background:#e0f4f1;color:#0f766e}
+    @media(prefers-color-scheme:dark){.badge.mint{background:#1c3330;color:#6fd8cb}}
+    .empty,.error-box{padding:24px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:14px}
+    .error-box{border-style:solid;border-color:#e59a9a;color:#d14343}
+    .pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}
+    .pagination[hidden],.joy-detail[hidden]{display:none}
+    .page-button{padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+    .page-button:hover:not(:disabled){border-color:var(--accent)}
+    .page-button:disabled{opacity:.4;cursor:not-allowed}
+    #page-label{min-width:90px;text-align:center;color:var(--muted);font-size:13px}
+    .detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .detail-toggle{padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+    .detail-toggle:hover{border-color:var(--accent);color:var(--accent)}
+    .detail-toggle:disabled{opacity:.5;cursor:wait}
+    .joy-detail{margin-top:10px;padding:12px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.8}
+    .joy-detail-heading{margin:0 0 6px;font-weight:700}
+    .joy-detail-line{margin-top:4px}
+    .joy-detail-link{display:inline-block;margin-top:6px}
+    .notice{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.8}
+    footer{margin-top:12px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    @media(max-width:560px){.form-top{flex-wrap:wrap}.search-input{flex-basis:100%}.type-select{flex:1}.search-button{flex:1}.ranking-grid{grid-template-columns:1fr}.examples{margin-left:0}h1{font-size:22px}}
+  </style>
 </head>
 <body>
-<div class="card">
-  <div class="header">
-    <div class="icon"><i class="fa-solid fa-microphone"></i></div>
-    <h1>カラオケ楽曲検索</h1>
-    <div class="subtitle">DAM / JOYSOUND</div>
-  </div>
-
-  <div class="field">
-    <label class="title"><span class="bar"></span>キーワード</label>
-    <input type="text" id="keyword" placeholder="曲名・アーティスト名を入力" />
-  </div>
-
-  <div class="field">
-    <label class="title"><span class="bar"></span>メーカー</label>
-    <div class="maker-group">
-      <label class="maker-option">
-        <input type="radio" name="maker" value="dam" checked>
-        <div class="box">
-          <span class="name">DAM</span>
-          <span class="company">第一興商</span>
+  <main class="wrap">
+    <header>
+      <a class="brand" href="" aria-label="トップページへ"><b>♪</b> カラオケ楽曲検索</a>
+      <a class="official" id="official-link" href="https://www.clubdam.com/karaokesearch/" target="_blank" rel="noopener noreferrer">DAM公式サイト ↗</a>
+    </header>
+    <h1 id="page-title">歌いたい曲を検索</h1>
+    <section class="search-card" aria-label="楽曲検索">
+      <div class="tabs" role="group" aria-label="メーカー">
+        <button type="button" class="maker-tab" data-maker="dam" aria-pressed="true">DAM</button>
+        <button type="button" class="maker-tab" data-maker="joysound" aria-pressed="false">JOYSOUND</button>
+      </div>
+      <form id="search-form" role="search">
+        <select class="maker-select" id="maker" name="maker" aria-label="メーカー" tabindex="-1">
+          <option value="dam">DAM</option>
+          <option value="joysound">JOYSOUND</option>
+        </select>
+        <div class="form-top">
+          <input class="search-input" id="keyword" name="keyword" type="search" maxlength="100" autocomplete="off" placeholder="曲名・歌手名・歌詞" aria-label="検索キーワード" required>
+          <select class="type-select" id="type" name="type" aria-label="検索対象">
+            <option value="keyword">すべて</option>
+            <option value="song">曲名</option>
+            <option value="artist">歌手名</option>
+            <option value="lylic">歌詞</option>
+          </select>
+          <button class="search-button" id="submit-button" type="submit">検索</button>
         </div>
-      </label>
-      <label class="maker-option">
-        <input type="radio" name="maker" value="joysound">
-        <div class="box">
-          <span class="name">JOYSOUND</span>
-          <span class="company">エクシング</span>
+      </form>
+      <div class="form-bottom">
+        <div class="examples" aria-label="検索例">
+          <button class="example" type="button" data-value="YOASOBI">YOASOBI</button>
+          <button class="example" type="button" data-value="宇多田ヒカル">宇多田ヒカル</button>
+          <button class="example" type="button" data-value="ドライフラワー">ドライフラワー</button>
         </div>
-      </label>
-    </div>
-  </div>
+      </div>
+      <p class="search-help" id="search-help"></p>
+    </section>
+    <section class="ranking-section" id="ranking-section" aria-labelledby="ranking-heading">
+      <div class="ranking-head">
+        <div><h2 id="ranking-heading">週間総合ランキング TOP10</h2><p class="ranking-intro">DAMとJOYSOUNDの公式ランキングを比較</p></div>
+        <div class="ranking-updated" id="ranking-updated">読み込み中…</div>
+      </div>
+      <div class="ranking-grid">
+        <article class="ranking-card" id="ranking-dam" aria-labelledby="ranking-dam-heading"><h3 id="ranking-dam-heading">DAM <span>週間</span></h3><div class="ranking-state">読み込み中…</div></article>
+        <article class="ranking-card" id="ranking-joysound" aria-labelledby="ranking-joysound-heading"><h3 id="ranking-joysound-heading">JOYSOUND <span>週間</span></h3><div class="ranking-state">読み込み中…</div></article>
+      </div>
+      <p class="ranking-source" id="ranking-source">出典：各メーカー公式ランキング</p>
+    </section>
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-head">
+        <h2 id="results-heading">検索結果</h2>
+        <div id="result-meta"></div>
+      </div>
+      <p id="status" aria-live="polite">キーワードを入力して検索してください。</p>
+      <div id="results" class="result-list"></div>
+      <nav id="pagination" class="pagination" aria-label="検索結果ページ" hidden>
+        <button class="page-button" id="prev-page" type="button">← 前へ</button>
+        <span id="page-label"></span>
+        <button class="page-button" id="next-page" type="button">次へ →</button>
+      </nav>
+    </section>
+    <aside class="notice">DAMの検索結果と対応機種名は<a href="https://www.clubdam.com/karaokesearch/" target="_blank" rel="noopener noreferrer">DAM公式データ</a>から、JOYSOUNDの楽曲・対応機種名は<a href="https://www.joysound.com/web/search" target="_blank" rel="noopener noreferrer">JOYSOUND公式データ</a>から取得します。曲ごとの「両社の対応機種」では、曲名・歌手名が一致した場合だけ相手側の配信情報を表示します。JOYSOUNDの機種名は公式詳細ページに表示された名称を使い、取得できない場合は公式機種コードを表示します。検索履歴は保存しません。このサイトは各メーカーの公式サイトではありません。</aside>
+    <footer>
+      <span>非公式の検索ツールです</span>
+      <a id="footer-official-link" href="https://www.clubdam.com/karaokesearch/" target="_blank" rel="noopener noreferrer">公式検索を開く ↗</a>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const allowedTypes = new Set(['keyword', 'song', 'artist', 'lylic']);
+      const apiOrigin = location.origin;
+      const joysoundSearchUrl = 'https://www.joysound.com/web/search';
+      const typeNames = { keyword: 'キーワード', song: '曲名', artist: '歌手名', lylic: '歌詞' };
+      const form = document.getElementById('search-form');
+      const input = document.getElementById('keyword');
+      const makerSelect = document.getElementById('maker');
+      const typeSelect = document.getElementById('type');
+      const submitButton = document.getElementById('submit-button');
+      const officialLink = document.getElementById('official-link');
+      const footerOfficialLink = document.getElementById('footer-official-link');
+                  const searchHelp = document.getElementById('search-help');
+      const status = document.getElementById('status');
+      const results = document.getElementById('results');
+      const resultMeta = document.getElementById('result-meta');
+      const pagination = document.getElementById('pagination');
+      const prevButton = document.getElementById('prev-page');
+      const nextButton = document.getElementById('next-page');
+      const pageLabel = document.getElementById('page-label');
+      const rankingSection = document.getElementById('ranking-section');
+      const rankingUpdated = document.getElementById('ranking-updated');
+      const rankingSource = document.getElementById('ranking-source');
+      const rankingCards = { dam: document.getElementById('ranking-dam'), joysound: document.getElementById('ranking-joysound') };
+      let currentPage = 1;
+      let totalPages = 1;
+      const joysoundDetailCache = new Map();
+      const crossDetailCache = new Map();
+      let rankingRequestToken = 0;
 
-  <div class="field">
-    <label class="title"><span class="bar"></span>絞り込み</label>
-    <div class="filter-group">
-      <label class="filter-option">
-        <input type="radio" name="filter" value="none" checked>
-        <div class="row"><span class="dot"></span>指定なし</div>
-      </label>
-      <label class="filter-option">
-        <input type="radio" name="filter" value="honnin">
-        <div class="row"><span class="dot"></span>本人映像</div>
-      </label>
-      <label class="filter-option">
-        <input type="radio" name="filter" value="live">
-        <div class="row"><span class="dot"></span>LIVEカラオケ</div>
-      </label>
-      <label class="filter-option">
-        <input type="radio" name="filter" value="anime">
-        <div class="row"><span class="dot"></span>アニメカラオケ</div>
-      </label>
-    </div>
-  </div>
-
-  <button class="search-btn" onclick="doSearch()">検索する</button>
-
-  <div class="footer">
-    「DAM」は、株式会社第一興商の登録商標です。<br>
-    「JOYSOUND」は、株式会社エクシングの登録商標です。<br>
-    <br>
-    本サイトは非公式のファンメイドツールであり、株式会社第一興商および株式会社エクシングとは一切関係ありません。
-  </div>
-</div>
-
-<script>
-function doSearch() {
-  const keyword = encodeURIComponent(document.getElementById('keyword').value.trim());
-  const maker = document.querySelector('input[name="maker"]:checked').value;
-  const filter = document.querySelector('input[name="filter"]:checked').value;
-
-  if (!keyword) {
-    alert('キーワードを入力してください');
-    return;
-  }
-
-  let url = '';
-
-  if (maker === 'joysound') {
-    if (filter === 'honnin') {
-      url = `https://www.joysound.com/web/search/cross?cts001=1&keyword=${keyword}`;
-    } else if (filter === 'live') {
-      url = `https://www.joysound.com/web/search/cross?cts004=1&keyword=${keyword}`;
-    } else if (filter === 'anime') {
-      url = `https://www.joysound.com/web/search/cross?cts003=1&keyword=${keyword}`;
-    } else {
-      url = `https://www.joysound.com/web/search/cross?keyword=${keyword}`;
-    }
-  } else {
-    if (filter === 'honnin') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=3`;
-    } else if (filter === 'live') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=1`;
-    } else if (filter === 'anime') {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}&contentsCode=4`;
-    } else {
-      url = `https://www.clubdam.com/karaokesearch/?keyword=${keyword}`;
-    }
-  }
-
-  window.open(url, '_blank');
-}
-
-document.getElementById('keyword').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') doSearch();
-});
-</script>
+      function setUrl(keyword, type, page, maker) {
+        const url = new URL(location.href);
+        url.search = '';
+        url.searchParams.set('keyword', keyword);
+        url.searchParams.set('type', type);
+        url.searchParams.set('maker', maker);
+        if (page > 1) url.searchParams.set('page', String(page));
+        history.replaceState(null, '', url);
+      }
+      function flagOn(value) { return value === 1 || value === '1' || value === true; }
+      function dateLabel(value) {
+        const raw = String(value ?? '');
+        if (/^\d{8}$/.test(raw)) return `${raw.slice(0,4)}/${raw.slice(4,6)}/${raw.slice(6,8)}`;
+        return raw;
+      }
+      function makeBadge(label, style = '') {
+        const badge = document.createElement('span');
+        badge.className = `badge${style ? ` ${style}` : ''}`;
+        badge.textContent = label;
+        return badge;
+      }
+      function officialSearchUrl(keyword, type) {
+        const url = new URL('https://www.clubdam.com/karaokesearch/');
+        url.searchParams.set('keyword', keyword);
+        url.searchParams.set('type', type);
+        return url.href;
+      }
+      function rankingOfficialUrl(maker, item) {
+        if (item && item.url) return item.url;
+        return maker === 'joysound' ? joysoundSearchUrl : 'https://www.clubdam.com/karaokesearch/';
+      }
+      function renderRankingState(card, message, isError = false, source = '') {
+        const state = document.createElement('div');
+        state.className = `ranking-state${isError ? ' error' : ''}`;
+        state.textContent = message;
+        if (isError && source) {
+          state.append(' ');
+          const link = document.createElement('a');
+          link.href = source;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '公式ランキングを開く ↗';
+          state.append(link);
+        }
+        card.replaceChildren(card.querySelector('h3'), state);
+      }
+      function renderRanking(maker, data) {
+        const card = rankingCards[maker];
+        const items = Array.isArray(data.items) ? data.items.slice(0, 10) : [];
+        if (!items.length) {
+          renderRankingState(card, 'ランキングデータがありません。', true, data.source);
+          return;
+        }
+        const list = document.createElement('ol');
+        list.className = 'ranking-list';
+        items.forEach((item, index) => {
+          const row = document.createElement('li');
+          row.className = 'ranking-item';
+          const rank = document.createElement('span');
+          rank.className = 'ranking-rank';
+          rank.textContent = String(item.rank ?? index + 1).padStart(2, '0');
+          const song = document.createElement('div');
+          song.className = 'ranking-song';
+          const link = document.createElement('a');
+          link.href = rankingOfficialUrl(maker, item);
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = item.title || '曲名不明';
+          song.append(link);
+          if (item.artist) {
+            const artist = document.createElement('div');
+            artist.className = 'ranking-artist';
+            artist.textContent = item.artist;
+            song.append(artist);
+          }
+          row.append(rank, song);
+          list.append(row);
+        });
+        card.replaceChildren(card.querySelector('h3'), list);
+        return data;
+      }
+      async function loadRankings() {
+        const token = ++rankingRequestToken;
+        rankingUpdated.textContent = '読み込み中…';
+        rankingSource.textContent = '出典：各メーカー公式ランキング';
+        Object.entries(rankingCards).forEach(([maker, card]) => renderRankingState(card, '読み込み中…'));
+        const results = await Promise.all(['dam', 'joysound'].map(async (maker) => {
+          try {
+            const response = await fetch(`${apiOrigin}/api/ranking?maker=${maker}`, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
+            if (!(response.headers.get('content-type') || '').includes('application/json')) throw new Error('ランキングを取得できませんでした。');
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'ランキングを取得できませんでした。');
+            return { maker, data };
+          } catch (error) {
+            return { maker, error: error instanceof Error ? error.message : 'ランキングを取得できませんでした。' };
+          }
+        }));
+        if (token !== rankingRequestToken) return;
+        const updated = [];
+        const sources = [];
+        results.forEach(({ maker, data, error }) => {
+          if (error) {
+            renderRankingState(rankingCards[maker], error, true, maker === 'joysound' ? joysoundSearchUrl : 'https://www.clubdam.com/karaokesearch/');
+          } else {
+            renderRanking(maker, data);
+            if (data.updated) updated.push(`${maker === 'dam' ? 'DAM' : 'JOYSOUND'}：${data.updated}`);
+            if (data.source) sources.push(`${maker === 'dam' ? 'DAM' : 'JOYSOUND'}：${data.source}`);
+          }
+        });
+        rankingUpdated.textContent = updated.length ? `更新：${updated.join(' ／ ')}` : '更新情報なし';
+        if (sources.length) {
+          rankingSource.replaceChildren(document.createTextNode('出典：'));
+          sources.forEach((source, index) => {
+            if (index) rankingSource.append(document.createTextNode(' ／ '));
+            const [label, url] = source.split('：');
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = label;
+            rankingSource.append(link);
+          });
+        }
+      }
+      function updateMakerUi() {
+        const joy = makerSelect.value === 'joysound';
+        officialLink.href = joy ? joysoundSearchUrl : 'https://www.clubdam.com/karaokesearch/';
+        officialLink.textContent = `${joy ? 'JOYSOUND' : 'DAM'}公式サイト ↗`;
+        document.querySelectorAll('.maker-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.maker === makerSelect.value)));
+        footerOfficialLink.href = officialLink.href;
+        footerOfficialLink.textContent = `${joy ? 'JOYSOUND' : 'DAM'}公式検索を開く ↗`;
+        searchHelp.textContent = joy
+          ? '検索語はJOYSOUND公式へ送信されます。曲だけを表示し、歌手名検索は一致候補の楽曲一覧を表示します。'
+          : 'キーワードは部分一致や読み仮名でも検索できます。検索語はDAM公式へ送信され、このサイトでは検索履歴を保存しません。';
+        typeSelect.disabled = false;
+        submitButton.textContent = '検索';
+        resultMeta.textContent = '';
+        results.replaceChildren();
+        pagination.hidden = true;
+        status.textContent = 'キーワードを入力して検索してください。';
+        rankingSection.hidden = false;
+        loadRankings();
+      }
+      function renderJoysoundDetail(panel, data, item) {
+        panel.replaceChildren();
+        const heading = document.createElement('p');
+        heading.className = 'joy-detail-heading';
+        heading.textContent = 'JOYSOUND配信情報';
+        panel.append(heading);
+        const addLine = (label, value) => {
+          if (!value) return;
+          const line = document.createElement('div');
+          line.className = 'joy-detail-line';
+          const name = document.createElement('strong');
+          name.textContent = `${label}：`;
+          line.append(name, document.createTextNode(value));
+          panel.append(line);
+        };
+        addLine('曲番号', data.karaokeNumber);
+        if (Array.isArray(data.modelNames) && data.modelNames.length) {
+          const line = document.createElement('div');
+          line.className = 'joy-detail-line';
+          const label = document.createElement('strong');
+          label.textContent = '対応機種：';
+          line.append(label);
+          const badges = document.createElement('div');
+          badges.className = 'badges';
+          data.modelNames.forEach((name) => badges.append(makeBadge(name, 'mint')));
+          line.append(badges);
+          panel.append(line);
+        } else if (Array.isArray(data.modelCodes) && data.modelCodes.length) {
+          addLine('公式機種コード', data.modelCodes.join('・'));
+          const note = document.createElement('div');
+          note.className = 'joy-detail-line';
+          note.textContent = '公式詳細ページから機種名を取得できなかったため、機種コードを表示しています。';
+          panel.append(note);
+        }
+        if (Array.isArray(data.videoLabels) && data.videoLabels.length) {
+          const badges = document.createElement('div');
+          badges.className = 'badges';
+          data.videoLabels.forEach((entry) => {
+            if (!entry.label) return;
+            badges.append(makeBadge(entry.sameNumber ? entry.label : `${entry.label}あり（別バージョン）`, 'mint'));
+          });
+          if (badges.childElementCount) panel.append(badges);
+        }
+        const official = document.createElement('a');
+        official.className = 'joy-detail-link';
+        official.href = new URL(item.detailPath || `/web/search/song/${encodeURIComponent(item.id)}`, joysoundSearchUrl).href;
+        official.target = '_blank';
+        official.rel = 'noopener noreferrer';
+        official.textContent = 'JOYSOUND公式詳細ページを開く ↗';
+        panel.append(official);
+      }
+      async function toggleJoysoundDetail(item, panel, button) {
+        if (!panel.hidden) {
+          panel.hidden = true;
+          button.setAttribute('aria-expanded', 'false');
+          button.textContent = '詳細を表示';
+          return;
+        }
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        button.textContent = '詳細を隠す';
+        if (joysoundDetailCache.has(item.id)) {
+          renderJoysoundDetail(panel, joysoundDetailCache.get(item.id), item);
+          return;
+        }
+        button.disabled = true;
+        panel.textContent = 'JOYSOUND公式の詳細情報を読み込んでいます…';
+        try {
+          const response = await fetch(`${apiOrigin}/api/detail?maker=joysound&id=${encodeURIComponent(item.id)}`, {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            credentials: 'same-origin'
+          });
+          if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            throw new Error('詳細情報を取得できませんでした。');
+          }
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || '詳細情報を取得できませんでした。');
+          joysoundDetailCache.set(item.id, data);
+          renderJoysoundDetail(panel, data, item);
+        } catch (error) {
+          panel.textContent = error instanceof Error ? error.message : '詳細情報を取得できませんでした。';
+        } finally {
+          button.disabled = false;
+        }
+      }
+      function renderCrossDetail(panel, data) {
+        panel.replaceChildren();
+        const heading = document.createElement('p');
+        heading.className = 'joy-detail-heading';
+        heading.textContent = 'DAM・JOYSOUNDの配信機種';
+        panel.append(heading);
+        const addLine = (parent, label, value) => {
+          if (!value) return;
+          const line = document.createElement('div');
+          line.className = 'joy-detail-line';
+          if (label) {
+            const strong = document.createElement('strong');
+            strong.textContent = `${label}：`;
+            line.append(strong);
+          }
+          line.append(document.createTextNode(value));
+          parent.append(line);
+        };
+        const addProvider = (maker, entries) => {
+          const section = document.createElement('div');
+          section.className = 'joy-detail-line';
+          const label = document.createElement('strong');
+          label.textContent = maker === 'dam' ? 'DAM' : 'JOYSOUND';
+          section.append(label);
+          panel.append(section);
+          if (!entries.length) {
+            addLine(panel, '', '曲名・歌手名が公式データで完全一致する曲を確認できませんでした。');
+            return;
+          }
+          entries.forEach((entry) => {
+            const card = document.createElement('div');
+            card.className = 'joy-detail-line';
+            addLine(card, '曲', `${entry.title || '曲名不明'}${entry.artist ? ` ／ ${entry.artist}` : ''}`);
+            if (maker === 'dam') {
+              if (Array.isArray(entry.models) && entry.models.length) {
+                const badges = document.createElement('div');
+                badges.className = 'badges';
+                entry.models.forEach((name) => badges.append(makeBadge(name, 'mint')));
+                card.append(badges);
+              } else {
+                addLine(card, '対応機種', '公式詳細で機種名を確認できませんでした。');
+              }
+            } else {
+              addLine(card, '曲番号', entry.karaokeNumber);
+              if (Array.isArray(entry.modelNames) && entry.modelNames.length) {
+                const line = document.createElement('div');
+                line.className = 'joy-detail-line';
+                const modelLabel = document.createElement('strong');
+                modelLabel.textContent = '対応機種：';
+                line.append(modelLabel);
+                const badges = document.createElement('div');
+                badges.className = 'badges';
+                entry.modelNames.forEach((name) => badges.append(makeBadge(name, 'mint')));
+                line.append(badges);
+                card.append(line);
+              } else if (Array.isArray(entry.modelCodes) && entry.modelCodes.length) {
+                addLine(card, '公式機種コード', entry.modelCodes.join('・'));
+              } else {
+                addLine(card, '対応機種', '公式詳細に機種コードがありませんでした。');
+              }
+            }
+            const official = document.createElement('a');
+            official.className = 'joy-detail-link';
+            official.href = entry.officialUrl || (maker === 'dam'
+              ? `https://www.clubdam.com/karaokesearch/songleaf.html?requestNo=${encodeURIComponent(entry.requestNo || '')}`
+              : `https://www.joysound.com/web/search/song/${encodeURIComponent(entry.id || '')}`);
+            official.target = '_blank';
+            official.rel = 'noopener noreferrer';
+            official.textContent = `${maker === 'dam' ? 'DAM' : 'JOYSOUND'}公式詳細 ↗`;
+            card.append(official);
+            panel.append(card);
+          });
+        };
+        addProvider('dam', data.dam ? [data.dam] : (data.damMatches || []));
+        addProvider('joysound', data.joy ? [data.joy] : (data.joyMatches || []));
+        const note = document.createElement('div');
+        note.className = 'joy-detail-line';
+        note.textContent = '照合は曲名・歌手名の一致で行っています。JOYSOUNDの機種名は公式詳細ページに表示された名称を掲載し、取得できない場合は機種コードを表示します。';
+        panel.append(note);
+      }
+      async function toggleCrossDetail(item, maker, panel, button) {
+        if (!panel.hidden) {
+          panel.hidden = true;
+          button.setAttribute('aria-expanded', 'false');
+          button.textContent = '両社の対応機種';
+          return;
+        }
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        button.textContent = '機種情報を隠す';
+        const key = `${maker}:${maker === 'dam' ? item.requestNo : item.id}`;
+        if (crossDetailCache.has(key)) {
+          renderCrossDetail(panel, crossDetailCache.get(key));
+          return;
+        }
+        button.disabled = true;
+        panel.textContent = '両社の公式配信情報を照合しています…';
+        try {
+          const params = new URLSearchParams({ maker });
+          if (maker === 'dam') params.set('requestNo', item.requestNo);
+          else params.set('id', item.id);
+          const response = await fetch(`${apiOrigin}/api/cross-detail?${params.toString()}`, {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            credentials: 'same-origin'
+          });
+          if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            throw new Error('機種情報を取得できませんでした。');
+          }
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || '機種情報を取得できませんでした。');
+          crossDetailCache.set(key, data);
+          renderCrossDetail(panel, data);
+        } catch (error) {
+          panel.textContent = error instanceof Error ? error.message : '機種情報を取得できませんでした。';
+        } finally {
+          button.disabled = false;
+        }
+      }
+      function renderItems(items, type, keyword, maker) {
+        results.replaceChildren();
+        const visibleItems = maker === 'joysound' ? items.filter((item) => item.resultType === 'song') : items;
+        if (!visibleItems.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = '該当する結果が見つかりませんでした。漢字・ひらがな・カタカナなど、別の表記でもお試しください。';
+          results.append(empty);
+          return;
+        }
+        visibleItems.forEach((item, index) => {
+          const card = document.createElement('article');
+          card.className = 'result-card';
+          const number = document.createElement('div');
+          number.className = 'result-index';
+          number.textContent = String((currentPage - 1) * 20 + index + 1).padStart(2, '0');
+          const body = document.createElement('div');
+          body.className = 'result-main';
+          const title = document.createElement('a');
+          title.className = 'result-title';
+          title.target = '_blank';
+          title.rel = 'noopener noreferrer';
+          const resultKind = maker === 'joysound' ? item.resultType : '';
+          if (maker === 'joysound') {
+            title.textContent = item.title || '曲名';
+            title.href = new URL(item.detailPath || 'web/search', joysoundSearchUrl).href;
+          } else if (type === 'artist') {
+            title.textContent = item.artist || '歌手名';
+            title.href = officialSearchUrl(title.textContent, 'artist');
+          } else {
+            title.textContent = item.title || '曲名';
+            title.href = item.requestNo
+              ? `https://www.clubdam.com/karaokesearch/songleaf.html?requestNo=${encodeURIComponent(item.requestNo)}`
+              : officialSearchUrl(keyword, type);
+          }
+          body.append(title);
+          if (maker === 'joysound' && item.artist) {
+            const artist = document.createElement('div');
+            artist.className = 'result-artist';
+            artist.textContent = item.artist;
+            body.append(artist);
+          } else if (type === 'artist' && maker === 'dam') {
+            const artistInfo = document.createElement('div');
+            artistInfo.className = 'result-artist';
+            artistInfo.textContent = item.artistYomi ? `よみ：${item.artistYomi}` : 'DAM配信楽曲の歌手';
+            body.append(artistInfo);
+          } else if (item.artist) {
+            const artist = document.createElement('div');
+            artist.className = 'result-artist';
+            artist.textContent = item.artist + (item.artistYomi ? `　／　${item.artistYomi}` : '');
+            body.append(artist);
+          }
+          const details = document.createElement('div');
+          details.className = 'result-details';
+          if (type === 'artist' && item.holdMusicCount != null) {
+            const count = document.createElement('span');
+            count.textContent = `DAM配信曲 ${Number(item.holdMusicCount).toLocaleString('ja-JP')} 曲`;
+            details.append(count);
+          }
+          if (item.requestNo) {
+            const code = document.createElement('span');
+            code.textContent = `リクエストNo. ${item.requestNo}`;
+            details.append(code);
+          }
+          if (item.releaseDate) {
+            const date = document.createElement('span');
+            date.textContent = `配信日 ${dateLabel(item.releaseDate)}`;
+            details.append(date);
+          }
+          if (item.playbackTime) {
+            const length = document.createElement('span');
+            length.textContent = `演奏時間 ${item.playbackTime}`;
+            details.append(length);
+          }
+          if (details.childElementCount) body.append(details);
+          const badges = document.createElement('div');
+          badges.className = 'badges';
+          if (flagOn(item.newReleaseFlag) || flagOn(item.newArrivalsFlag)) badges.append(makeBadge('新着', 'accent'));
+          if (flagOn(item.honninFlag)) badges.append(makeBadge('本人映像', 'mint'));
+          if (flagOn(item.animeFlag)) badges.append(makeBadge('アニメ'));
+          if (flagOn(item.liveFlag)) badges.append(makeBadge('LIVE', 'accent'));
+          if (flagOn(item.mamaotoFlag) || flagOn(item.namaotoFlag)) badges.append(makeBadge('生音演奏', 'mint'));
+          if (flagOn(item.kidsFlag)) badges.append(makeBadge('キッズ'));
+          if (badges.childElementCount) body.append(badges);
+          if (maker === 'joysound' || (maker === 'dam' && item.requestNo && type !== 'artist')) {
+            const actions = document.createElement('div');
+            actions.className = 'detail-actions';
+            let detailPanel = null;
+            if (item.id && resultKind === 'song') {
+              const toggle = document.createElement('button');
+              toggle.className = 'detail-toggle';
+              toggle.type = 'button';
+              toggle.textContent = '詳細を表示';
+              toggle.setAttribute('aria-expanded', 'false');
+              detailPanel = document.createElement('div');
+              detailPanel.className = 'joy-detail';
+              detailPanel.hidden = true;
+              toggle.addEventListener('click', () => toggleJoysoundDetail(item, detailPanel, toggle));
+              actions.append(toggle);
+            }
+            const hasCrossId = maker === 'dam' ? !!item.requestNo : !!(item.id && resultKind === 'song');
+            if (hasCrossId) {
+              const crossToggle = document.createElement('button');
+              crossToggle.className = 'detail-toggle';
+              crossToggle.type = 'button';
+              crossToggle.textContent = '両社の対応機種';
+              crossToggle.setAttribute('aria-expanded', 'false');
+              const crossPanel = document.createElement('div');
+              crossPanel.className = 'joy-detail';
+              crossPanel.hidden = true;
+              crossToggle.addEventListener('click', () => toggleCrossDetail(item, maker, crossPanel, crossToggle));
+              actions.append(crossToggle);
+              if (detailPanel) body.append(actions, detailPanel, crossPanel);
+              else body.append(actions, crossPanel);
+            } else if (detailPanel) {
+              body.append(actions, detailPanel);
+            }
+          }
+          card.append(number, body);
+          results.append(card);
+        });
+      }
+      function renderPagination(page, pages) {
+        currentPage = page;
+        totalPages = pages;
+        pagination.hidden = pages <= 1;
+        if (pages <= 1) return;
+        prevButton.disabled = page <= 1;
+        nextButton.disabled = page >= pages;
+        pageLabel.textContent = `${page} / ${pages} ページ`;
+      }
+      async function search(page = 1) {
+        const keyword = input.value.trim();
+        if (!keyword) { input.focus(); return; }
+        const type = allowedTypes.has(typeSelect.value) ? typeSelect.value : 'keyword';
+        const maker = makerSelect.value === 'joysound' ? 'joysound' : 'dam';
+        currentPage = page;
+        setUrl(keyword, type, page, maker);
+        submitButton.disabled = true;
+        rankingSection.hidden = true;
+        submitButton.textContent = '検索中…';
+        status.textContent = `「${keyword}」を${maker === 'joysound' ? 'JOYSOUND' : 'DAM'}公式検索で検索しています。`;
+        resultMeta.textContent = '';
+        results.replaceChildren();
+        pagination.hidden = true;
+        try {
+          const params = new URLSearchParams({ keyword, type, page: String(page), maker });
+          const response = await fetch(`${apiOrigin}/api/search?${params.toString()}`, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
+          if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            throw new Error('サイトのセキュリティ確認が必要な場合があります。ページを再読み込みしてからお試しください。');
+          }
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || '検索に失敗しました。');
+          renderItems(data.items || [], type, keyword, maker);
+          const count = Number(data.totalCount || 0);
+          resultMeta.textContent = `${maker === 'joysound' ? 'JOYSOUND 曲・' : ''}${typeNames[type]}検索 · ${count.toLocaleString('ja-JP')} 件`;
+          status.textContent = count
+            ? `${maker === 'joysound' && type === 'artist' && data.artist ? `「${data.artist}」の楽曲一覧です。` : `「${data.keyword || keyword}」の検索結果です。`}${maker === 'joysound' ? '曲名' : type === 'artist' ? '歌手名' : '曲名'}を選ぶと${maker === 'joysound' ? 'JOYSOUND' : 'DAM'}公式の詳細ページが開きます。`
+            : `「${data.keyword || keyword}」に一致する曲は見つかりませんでした。`;
+          renderPagination(Number(data.page || page), Math.max(1, Number(data.pageCount || 1)));
+        } catch (error) {
+          const message = error instanceof Error ? error.message : '検索中にエラーが発生しました。';
+          status.textContent = '検索結果を取得できませんでした。時間をおいて再度お試しください。';
+          const box = document.createElement('div');
+          box.className = 'error-box';
+          box.textContent = message;
+          results.append(box);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = '検索';
+        }
+      }
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        search(1);
+      });
+      makerSelect.addEventListener('change', updateMakerUi);
+      document.querySelectorAll('.maker-tab').forEach((t) => t.addEventListener('click', () => { makerSelect.value = t.dataset.maker; makerSelect.dispatchEvent(new Event('change')); }));
+      prevButton.addEventListener('click', () => { if (currentPage > 1) search(currentPage - 1); });
+      nextButton.addEventListener('click', () => { if (currentPage < totalPages) search(currentPage + 1); });
+      document.querySelectorAll('.example').forEach((button) => button.addEventListener('click', () => {
+        input.value = button.dataset.value || '';
+        input.focus();
+      }));
+      const params = new URLSearchParams(location.search);
+      const initialMaker = params.get('maker') || 'dam';
+      if (initialMaker === 'dam' || initialMaker === 'joysound') makerSelect.value = initialMaker;
+      updateMakerUi();
+      const initialKeyword = params.get('keyword') || '';
+      const initialType = params.get('type') || 'keyword';
+      if (initialKeyword) {
+        input.value = initialKeyword.slice(0, 100);
+        typeSelect.value = allowedTypes.has(initialType) ? initialType : 'keyword';
+        const initialPage = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+        search(initialPage);
+      }
+    })();
+  </script>
 </body>
 </html>
